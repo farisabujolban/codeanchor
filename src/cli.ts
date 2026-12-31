@@ -11,10 +11,11 @@ import { findCommentAtLine } from './util/comment-parser.js';
 import { getOwnedRegion } from './util/ownership.js';
 import { loadApprovals, buildApproval, upsertApproval, saveApprovals } from './util/approvals.js';
 import { allRules } from './rules/index.js';
+import { version } from './version.js';
 
 const program = new Command();
 
-program.name('codeanchor').description('Deterministic tech-debt and workflow-drift CLI').version('0.1.0');
+program.name('codeanchor').description('Deterministic tech-debt and workflow-drift CLI').version(version);
 
 program
     .command('scan')
