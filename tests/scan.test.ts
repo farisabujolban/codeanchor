@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getPrDiff, getStagedDiff, parseDiff } from '../src/git/diff.js';
+import { getHotFiles } from '../src/git/history.js';
+import { caChangelog001 } from '../src/rules/ca-changelog001.js';
 
 let repo: string;
 
@@ -30,6 +32,39 @@ beforeEach(() => {
 
 afterEach(() => {
     fs.rmSync(repo, { recursive: true, force: true });
+});
+
+describe('scanning from a subfolder', () => {
+    it('reports staged paths relative to the scanned folder and leaves out other folders', () => {
+        write('app/a.ts', 'export const a = 1;\n');
+        write('other/b.ts', 'export const b = 1;\n');
+        git('add', '-A');
+
+        expect(parseDiff(getStagedDiff(path.join(repo, 'app'))).map((d) => d.path)).toEqual(['a.ts']);
+    });
+
+    it('reports PR paths relative to the scanned folder', () => {
+        write('app/a.ts', 'export const a = 1;\n');
+        git('add', '-A');
+        git('commit', '-m', 'second');
+
+        expect(parseDiff(getPrDiff('HEAD~1', 'HEAD', path.join(repo, 'app'))).map((d) => d.path)).toEqual(['a.ts']);
+    });
+
+    it('reports history paths relative to the scanned folder', () => {
+        expect(getHotFiles(path.join(repo, 'app'), '7d', 1).map((f) => f.path)).toEqual(['package.json']);
+    });
+
+    it('compares package.json with its own previous version', async () => {
+        write('app/package.json', '{"version":"1.0.0","private":true}');
+        git('add', '-A');
+        const repoRoot = path.join(repo, 'app');
+        const stagedDiffs = parseDiff(getStagedDiff(repoRoot));
+
+        expect(
+            await caChangelog001.run({ mode: 'staged', repoRoot, config: { exclude: [], rules: {} }, stagedDiffs }),
+        ).toEqual([]);
+    });
 });
 
 describe('reading the diff', () => {

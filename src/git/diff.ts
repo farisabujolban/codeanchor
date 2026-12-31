@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import type { FileDiff } from '../types.js';
 
-// These override user Git settings that would change the format parseDiff reads.
-const DIFF_OPTIONS = ['--src-prefix=a/', '--dst-prefix=b/', '--no-ext-diff', '--no-color'];
+// --relative limits the diff to cwd and makes its paths relative to it, as the rules expect.
+// The other options override user Git settings that would change the format parseDiff reads.
+const DIFF_OPTIONS = ['--relative', '--src-prefix=a/', '--dst-prefix=b/', '--no-ext-diff', '--no-color'];
 
 // Throws when Git fails. Returning an empty diff would look like a clean scan.
 function readDiff(args: string[], cwd: string, what: string): string {

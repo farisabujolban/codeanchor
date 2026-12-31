@@ -17,9 +17,10 @@ export function getHotFiles(repoRoot: string, since: string, minCommits: number 
     const dateStr = parseSinceDuration(since);
     let raw: string;
     try {
-        raw = execFileSync('git', ['log', `--since=${dateStr}`, '--name-only', '--format='], {
+        raw = execFileSync('git', ['log', `--since=${dateStr}`, '--relative', '--name-only', '--format='], {
             encoding: 'utf-8',
             cwd: repoRoot,
+            maxBuffer: Infinity,
         });
     } catch {
         return [];
