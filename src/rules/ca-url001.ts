@@ -34,6 +34,11 @@ function stripHashComments(s: string): string {
     return s.replace(/#[^\n]*/g, (m) => ' '.repeat(m.length));
 }
 
+// A URL in a log message only tells the developer where the server is.
+function stripLogMessages(s: string): string {
+    return s.replace(/\bconsole\.\w+\(\s*(['"`])(?:\\.|(?!\1)[^\\])*\1/g, (m) => m.replace(/[^\n]/g, ' '));
+}
+
 function lineAt(content: string, pos: number): number {
     let line = 1;
     for (let i = 0; i < pos; i++) if (content[i] === '\n') line++;
@@ -41,7 +46,7 @@ function lineAt(content: string, pos: number): number {
 }
 
 function isTestFile(relPath: string): boolean {
-    const n = relPath.replace(/\\/g, '/');
+    const n = `/${relPath.replace(/\\/g, '/')}`;
     return (
         n.includes('.test.') ||
         n.includes('.spec.') ||
@@ -89,7 +94,7 @@ export const caUrl001: Rule = {
 
             const stripped = PYTHON_EXTS.has(path.extname(relPath))
                 ? stripHashComments(content)
-                : stripCComments(content);
+                : stripLogMessages(stripCComments(content));
 
             LOCALHOST_RE.lastIndex = 0;
             const seenLines = new Set<number>();
