@@ -6,7 +6,7 @@
 
 ## `codeanchor.config.json`
 
-Place this file in your repo root. All fields are optional. Missing fields fall back to defaults.
+Place this file in your repo root. All fields are optional. Missing fields fall back to defaults. If the file isn't valid JSON, the scan stops with exit code 2.
 
 ```json
 {

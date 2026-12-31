@@ -42,9 +42,8 @@ describe('loadConfig', () => {
         expect(config.rules['CA-CI001']).toBe(false);
     });
 
-    it('returns defaults on invalid JSON', () => {
-        fs.writeFileSync(path.join(tmpDir, 'codeanchor.config.json'), 'not json');
-        const config = loadConfig(tmpDir);
-        expect(config.exclude).toEqual([]);
+    it('throws on invalid JSON instead of ignoring the settings', () => {
+        fs.writeFileSync(path.join(tmpDir, 'codeanchor.config.json'), '{ "exclude": ["dist/**"], }');
+        expect(() => loadConfig(tmpDir)).toThrow('Could not read codeanchor.config.json');
     });
 });
