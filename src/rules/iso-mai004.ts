@@ -19,7 +19,11 @@ const BARREL_BASENAMES = new Set([
     '__init__.py',
 ]);
 
-function isTestFile(relPath: string): boolean {
+// Settings for tools such as Vitest or Prettier, which have nothing to unit test
+const TOOL_CONFIG_RE = /\.config\.[cm]?[jt]s$/;
+
+function isTestFile(repoPath: string): boolean {
+    const relPath = `/${repoPath}`;
     const base = path.basename(relPath);
     // Check path segments for test directory markers
     if (relPath.includes('/__tests__/') || relPath.includes('/test/') || relPath.includes('/tests/')) {
@@ -122,6 +126,8 @@ export const isoMai004: Rule = {
 
             // Skip barrel/entry files
             if (BARREL_BASENAMES.has(path.basename(relPath))) continue;
+
+            if (TOOL_CONFIG_RE.test(relPath)) continue;
 
             // Skip files that are themselves tests
             if (isTestFile(relPath)) continue;
