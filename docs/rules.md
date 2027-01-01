@@ -222,9 +222,9 @@ Detects version drift between the base image and the version declared in the pro
 
 #### CA-DOCKER008
 
-**Named build stage is never used by `COPY --from`.**
+**Named build stage is never used by another stage.**
 
-Checks every named stage except the last one in a multi-stage Dockerfile. Only `--from=<stage>` counts as a use, so a stage that other stages build on with `FROM <stage>` is also reported.
+Checks every named stage except the last one in a multi-stage Dockerfile. A stage counts as used if another one refers to it with `FROM <stage>`, `COPY --from` or `RUN --mount=from`. Stages you only build with `docker build --target` are also reported.
 
 |                  |              |
 | ---------------- | ------------ |
@@ -474,7 +474,7 @@ Detects `pkgName@X.Y.Z` install examples and static `shields.io/badge/version-X.
 
 **`.env.example` or `.env.sample` has a credential value that looks real.**
 
-Checks keys named like `API_KEY`, `DB_PASSWORD` or `JWT_SECRET`. Ignores values shorter than 8 characters and placeholders such as `your-key-here`, `changeme` or `<token>`. Keys with another prefix, such as `STRIPE_API_KEY`, are not checked.
+Checks keys that end with a credential name, such as `API_KEY`, `STRIPE_API_KEY`, `DB_PASSWORD` or `JWT_SECRET`. Ignores values shorter than 8 characters and placeholders such as `your-key-here`, `changeme` or `<token>`. Also ignores the common local defaults `password`, `postgres` and `minioadmin`.
 
 |                  |              |
 | ---------------- | ------------ |

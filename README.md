@@ -135,7 +135,7 @@ Full rule reference with per-rule details: [docs/rules.md](docs/rules.md).
 | CA-DOCKER003  | Dockerfile `FROM` version doesn't match `.nvmrc`/`engines.node`/`go.mod`            | `repo`, `pr` | warn    |
 | CA-DOCKER004  | Dockerfile sets a credential-named `ENV`/`ARG` with a hardcoded default             | `repo`, `pr` | error   |
 | CA-DOCKER005  | Dockerfile exists but `.dockerignore` is missing or doesn't exclude sensitive paths | `repo`, `pr` | error   |
-| CA-DOCKER008  | Named build stage is never used by `COPY --from`                                    | `repo`, `pr` | warn    |
+| CA-DOCKER008  | Named build stage is never used by another stage                                    | `repo`, `pr` | warn    |
 | CA-COMPOSE001 | Docker Compose `depends_on`/`volumes`/`networks` reference an undeclared name       | `repo`, `pr` | error   |
 | CA-COMPOSE002 | Docker Compose `env_file` or `build.dockerfile` references a missing path           | `repo`, `pr` | error   |
 
