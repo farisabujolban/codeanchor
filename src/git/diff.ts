@@ -1,20 +1,32 @@
 import { execFileSync } from 'node:child_process';
 import type { FileDiff } from '../types.js';
 
-export function getStagedDiff(): string {
+// --relative limits the diff to cwd and makes its paths relative to it, as the rules expect.
+// The other options override user Git settings that would change the format parseDiff reads.
+const DIFF_OPTIONS = ['--relative', '--src-prefix=a/', '--dst-prefix=b/', '--no-ext-diff', '--no-color'];
+
+// Throws when Git fails. Returning an empty diff would look like a clean scan.
+function readDiff(args: string[], cwd: string, what: string): string {
     try {
-        return execFileSync('git', ['diff', '--staged'], { encoding: 'utf-8' });
-    } catch {
-        return '';
+        return execFileSync('git', ['diff', ...DIFF_OPTIONS, ...args], {
+            encoding: 'utf-8',
+            cwd,
+            maxBuffer: Infinity,
+            stdio: ['ignore', 'pipe', 'pipe'],
+        });
+    } catch (err) {
+        throw new Error(`Could not read ${what}. Check that this is a Git repository and that the refs exist.`, {
+            cause: err,
+        });
     }
 }
 
-export function getPrDiff(base: string, head: string): string {
-    try {
-        return execFileSync('git', ['diff', `${base}...${head}`], { encoding: 'utf-8' });
-    } catch {
-        return '';
-    }
+export function getStagedDiff(cwd: string = process.cwd()): string {
+    return readDiff(['--staged'], cwd, 'the staged changes');
+}
+
+export function getPrDiff(base: string, head: string, cwd: string = process.cwd()): string {
+    return readDiff([`${base}...${head}`], cwd, `the changes in ${base}...${head}`);
 }
 
 export function parseDiff(raw: string): FileDiff[] {

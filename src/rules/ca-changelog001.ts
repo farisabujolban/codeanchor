@@ -49,7 +49,7 @@ export const caChangelog001: Rule = {
 
             let headVersion: string | null = null;
             try {
-                const raw = execFileSync('git', ['show', 'HEAD:package.json'], {
+                const raw = execFileSync('git', ['show', 'HEAD:./package.json'], {
                     encoding: 'utf-8',
                     cwd: ctx.repoRoot,
                 });

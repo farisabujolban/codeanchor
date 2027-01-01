@@ -44,7 +44,9 @@ export function loadConfig(cwd: string = process.cwd()): CodeAnchorConfig {
             exclude: user.exclude ?? DEFAULTS.exclude,
             rules: { ...DEFAULTS.rules, ...user.rules },
         };
-    } catch {
-        return DEFAULTS;
+    } catch (err) {
+        // Falling back to the defaults would silently ignore the user's exclusions and rules.
+        const reason = err instanceof Error ? err.message : String(err);
+        throw new Error(`Could not read codeanchor.config.json: ${reason}`, { cause: err });
     }
 }

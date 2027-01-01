@@ -54,7 +54,7 @@ program
 
         if (opts.staged) {
             mode = 'staged';
-            const rawDiff = getStagedDiff();
+            const rawDiff = getStagedDiff(cwd);
             if (!rawDiff.trim()) {
                 console.log('No staged changes.');
                 process.exit(0);
@@ -62,7 +62,7 @@ program
             stagedDiffs = parseDiff(rawDiff);
         } else if (opts.base && opts.head) {
             mode = 'pr';
-            const rawDiff = getPrDiff(opts.base, opts.head);
+            const rawDiff = getPrDiff(opts.base, opts.head, cwd);
             if (rawDiff.trim()) {
                 stagedDiffs = parseDiff(rawDiff);
             }
@@ -189,4 +189,9 @@ program
         }
     });
 
-program.parse();
+try {
+    await program.parseAsync();
+} catch (err) {
+    console.error(err instanceof Error ? err.message : err);
+    process.exitCode = 2;
+}

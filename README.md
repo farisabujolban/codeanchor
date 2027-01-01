@@ -390,7 +390,7 @@ Approvals are stored in `.commentguard/approvals.json` and are invalidated autom
 | ---- | ----------------------------------- |
 | 0    | No error-severity findings          |
 | 1    | One or more error-severity findings |
-| 2    | Config or usage error               |
+| 2    | Config, usage or Git error          |
 
 Use `--fail-on-warn` to exit 1 on warnings too.
 

@@ -151,4 +151,23 @@ const x = 1;
         const findings = await caUrl001.run(ctx);
         expect(findings).toHaveLength(1);
     });
+
+    it('does not flag localhost in a log message', async () => {
+        writeAndCommit(
+            tmpDir,
+            'src/server.ts',
+            'app.listen(port, () => {\n    console.log(`Server is running on http://localhost:${port}`);\n});',
+        );
+        expect(await caUrl001.run(makeCtx(tmpDir))).toEqual([]);
+    });
+
+    it('still flags a request on the same line as a log message', async () => {
+        writeAndCommit(tmpDir, 'src/a.ts', `console.log('loading'); fetch('http://localhost:3000/api');`);
+        expect(await caUrl001.run(makeCtx(tmpDir))).toHaveLength(1);
+    });
+
+    it('does not flag localhost in a top-level tests folder', async () => {
+        writeAndCommit(tmpDir, 'tests/helpers.ts', `export const url = 'http://localhost:3000';`);
+        expect(await caUrl001.run(makeCtx(tmpDir))).toEqual([]);
+    });
 });

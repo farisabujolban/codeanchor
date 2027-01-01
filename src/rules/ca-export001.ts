@@ -52,7 +52,7 @@ const INDEX_DETECTORS: IndexDetector[] = [
 
 function getGitPreviousContent(repoRoot: string, relPath: string): string | null {
     try {
-        return execFileSync('git', ['show', `HEAD:${relPath}`], {
+        return execFileSync('git', ['show', `HEAD:./${relPath}`], {
             cwd: repoRoot,
             encoding: 'utf-8',
             stdio: ['pipe', 'pipe', 'ignore'],

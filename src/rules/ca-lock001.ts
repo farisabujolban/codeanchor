@@ -37,7 +37,7 @@ function hasDependencyChange(before: PackageJson, after: PackageJson): boolean {
 
 function tryShowFile(repoRoot: string, ref: string, relPath: string): string | null {
     try {
-        return execFileSync('git', ['show', `${ref}:${relPath}`], {
+        return execFileSync('git', ['show', `${ref}:./${relPath}`], {
             encoding: 'utf-8',
             cwd: repoRoot,
         });

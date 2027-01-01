@@ -153,4 +153,17 @@ describe('ISO-MAI004', () => {
         expect(f?.fix).toBeDefined();
         expect(f?.fix).toContain('utils.test');
     });
+
+    it('does NOT flag tool config files', async () => {
+        writeAndCommit(tmpDir, {
+            'vitest.config.ts': `export default {}`,
+            'prettier.config.mjs': `export default {}`,
+        });
+        expect(await isoMai004.run(makeCtx(tmpDir))).toEqual([]);
+    });
+
+    it('does NOT flag helpers in a top-level tests folder', async () => {
+        writeAndCommit(tmpDir, { 'tests/setup.ts': `export const x = 1` });
+        expect(await isoMai004.run(makeCtx(tmpDir))).toEqual([]);
+    });
 });
