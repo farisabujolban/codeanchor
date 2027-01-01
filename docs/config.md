@@ -33,6 +33,8 @@ Patterns are matched against repo-relative file paths using standard glob syntax
 
 ## `rules`
 
+Some rules have a more specialized alternative. See [companion tools](companion-tools.md).
+
 A map of rule ID to rule config. Each entry is either:
 
 - An object `{ "severity": "error" | "warn" | "info" }` to override the default severity
