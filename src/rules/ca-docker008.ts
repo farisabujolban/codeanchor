@@ -33,7 +33,7 @@ function findDockerfiles(root: string): string[] {
 export const caDocker008: Rule = {
     id: 'CA-DOCKER008',
     description:
-        'Dockerfile declares a multi-stage build with named intermediate stages that are never referenced in a COPY --from= instruction. The build stage runs but its output is silently discarded.',
+        'Dockerfile declares a multi-stage build with named intermediate stages that no other stage uses. The build stage runs but its output is silently discarded.',
     defaultSeverity: 'warn',
     applicableModes: ['repo', 'pr'],
 
@@ -51,15 +51,18 @@ export const caDocker008: Rule = {
             const referencedStages = new Set<string>();
 
             for (let i = 0; i < lines.length; i++) {
-                const fromMatch = lines[i].match(/^\s*FROM\s+\S+(?:\s+AS\s+(\S+))?\s*(?:#.*)?$/i);
+                const fromMatch = lines[i].match(/^\s*FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?\s*(?:#.*)?$/i);
                 if (fromMatch) {
+                    // FROM <stage> uses an earlier stage. Otherwise the base is an image.
+                    const base = fromMatch[1].toLowerCase();
+                    if (fromInstructions.some((stage) => stage.name === base)) referencedStages.add(base);
                     fromInstructions.push({
-                        name: fromMatch[1] ? fromMatch[1].toLowerCase() : null,
+                        name: fromMatch[2] ? fromMatch[2].toLowerCase() : null,
                         line: i + 1,
                     });
                 }
-                // Collect --from= references (COPY --from=X or RUN --mount=...,from=X)
-                const fromRefs = lines[i].matchAll(/--from=([^\s,]+)/gi);
+                // Collect from= references (COPY --from=X or RUN --mount=...,from=X)
+                const fromRefs = lines[i].matchAll(/(?:--|[,=])from=([^\s,]+)/gi);
                 for (const ref of fromRefs) {
                     referencedStages.add(ref[1].toLowerCase());
                 }
@@ -70,17 +73,18 @@ export const caDocker008: Rule = {
 
             // All stages except the final one are candidates; named only
             const nonFinalStages = fromInstructions.slice(0, -1);
-            for (const stage of nonFinalStages) {
+            for (const [index, stage] of nonFinalStages.entries()) {
                 if (!stage.name) continue; // unnamed intermediate stage — skip
-                if (referencedStages.has(stage.name)) continue;
+                // COPY --from also accepts a stage's position, e.g. --from=0
+                if (referencedStages.has(stage.name) || referencedStages.has(String(index))) continue;
 
                 findings.push({
                     ruleId: 'CA-DOCKER008',
                     severity: 'warn',
                     file: relPath,
                     line: stage.line,
-                    message: `Build stage "${stage.name}" is defined but never referenced in any COPY --from="${stage.name}" instruction. Its output is silently discarded.`,
-                    fix: `Add COPY --from=${stage.name} <src> <dest> in a later stage, or remove the unused stage.`,
+                    message: `Build stage "${stage.name}" is defined but no other stage uses it. Its output is silently discarded.`,
+                    fix: `Use it in a later stage, e.g. COPY --from=${stage.name} <src> <dest>, or remove it.`,
                 });
             }
         }

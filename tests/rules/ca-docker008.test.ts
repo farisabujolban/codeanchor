@@ -144,4 +144,38 @@ CMD ["node", "server.js"]
         const findings = await caDocker008.run(makeCtx(tmpDir));
         expect(findings).toHaveLength(0);
     });
+
+    it.each([
+        ['FROM <stage>', 'FROM node:22 AS base\nRUN npm ci\n\nFROM base\nCMD ["node", "server.js"]\n'],
+        [
+            'FROM --platform with a stage',
+            'FROM --platform=linux/amd64 node:22 AS base\nRUN npm ci\n\nFROM --platform=linux/amd64 Base AS final\n',
+        ],
+        [
+            'RUN --mount from a stage',
+            'FROM node:22 AS build\n\nFROM node:22\nRUN --mount=type=bind,from=build,target=/b ls /b\n',
+        ],
+        [
+            'RUN --mount with from first',
+            'FROM node:22 AS build\n\nFROM node:22\nRUN --mount=from=build,target=/b ls /b\n',
+        ],
+        ['COPY --from with a stage number', 'FROM node:22 AS build\n\nFROM node:22\nCOPY --from=0 /app /app\n'],
+    ])('reports nothing when a stage is used by %s', async (_name, content) => {
+        writeFile(tmpDir, 'Dockerfile', content);
+        const findings = await caDocker008.run(makeCtx(tmpDir));
+        expect(findings).toHaveLength(0);
+    });
+
+    it('flags an unused stage declared with --platform', async () => {
+        writeFile(tmpDir, 'Dockerfile', 'FROM --platform=linux/amd64 node:22 AS unused\n\nFROM node:22\n');
+        const findings = await caDocker008.run(makeCtx(tmpDir));
+        expect(findings).toHaveLength(1);
+        expect(findings[0].message).toMatch(/unused/);
+    });
+
+    it('flags an unused stage named after its own image', async () => {
+        writeFile(tmpDir, 'Dockerfile', 'FROM golang AS golang\n\nFROM alpine\n');
+        const findings = await caDocker008.run(makeCtx(tmpDir));
+        expect(findings).toHaveLength(1);
+    });
 });
