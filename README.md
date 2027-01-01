@@ -21,6 +21,7 @@
 - [Approvals (CA-CD001)](#approvals-ca-cd001)
 - [Exit codes](#exit-codes)
 - [Companion ESLint plugin](#companion-eslint-plugin)
+- [Suggested tools](#suggested-tools)
 - [Contributing](#contributing)
 
 ---
@@ -406,7 +407,15 @@ npm install --save-dev @farisabujolban/eslint-plugin-codeanchor
 
 ---
 
+## Suggested tools
+
+Some CodeAnchor rules cover ground that a specialized tool checks in more depth, such as zizmor for GitHub Actions, Lychee for Markdown links and Redocly CLI for OpenAPI references. See [companion tools](docs/companion-tools.md) for the alternative to each rule and other checks worth running alongside CodeAnchor.
+
+---
+
 ## Contributing
+
+Before adding a rule, check whether an existing tool already detects the same problem. If one does, link to it in [companion tools](docs/companion-tools.md).
 
 ```bash
 git clone https://github.com/farisabujolban/codeanchor

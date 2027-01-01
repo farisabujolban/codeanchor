@@ -2,6 +2,8 @@
 
 Full reference for all 55 rules. Each entry lists the description, applicable scan modes, default severity, and any configurable options.
 
+Some rules have a more specialized alternative. See [companion tools](companion-tools.md).
+
 ← [Back to README](../README.md)
 
 ---
