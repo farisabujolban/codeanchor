@@ -100,4 +100,33 @@ describe('CA-ENV004', () => {
         const findings = await caEnv004.run(makeCtx(tmpDir));
         expect(findings).toHaveLength(0);
     });
+
+    it.each([
+        'STRIPE_API_KEY',
+        'STRIPE_SECRET_KEY',
+        'AWS_SECRET_ACCESS_KEY',
+        'GITHUB_TOKEN',
+        'SMTP_PASSWORD',
+        'SECRET_KEY',
+        'AUTHTOKEN',
+        'JWTSECRET',
+        'export OPENAI_API_KEY',
+    ])('flags a real-looking value for %s', async (key) => {
+        writeEnvExample(tmpDir, `${key}=xK9mNpLqRsTuVwXyZ1\n`);
+        const findings = await caEnv004.run(makeCtx(tmpDir));
+        expect(findings).toHaveLength(1);
+    });
+
+    it.each([
+        'TOKEN_ISSUER=https://auth.internal.dev',
+        'PASSWORD_HASH_ALGORITHM=argon2id-v19',
+        'STRIPE_PUBLISHABLE_KEY=pk-xK9mNpLqRsTu',
+        'POSTGRES_PASSWORD=postgres',
+        'MYSQL_ROOT_PASSWORD="password"',
+        'STRIPE_API_KEY=your-stripe-key',
+    ])('reports nothing for %s', async (line) => {
+        writeEnvExample(tmpDir, `${line}\n`);
+        const findings = await caEnv004.run(makeCtx(tmpDir));
+        expect(findings).toHaveLength(0);
+    });
 });
