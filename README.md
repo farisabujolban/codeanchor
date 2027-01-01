@@ -123,6 +123,8 @@ Full rule reference with per-rule details: [docs/rules.md](docs/rules.md).
 | CA-CI003 | GitHub Actions workflow references a local path that doesn't exist     | `repo`, `pr` | error   |
 | CA-CI004 | Workflow uses unpinned action ref instead of full commit SHA           | `repo`, `pr` | warn    |
 | CA-CI005 | Workflow `needs:` references a job that doesn't exist in the same file | `repo`, `pr` | error   |
+| CA-CI006 | Workflow grants `permissions: write-all`                               | `repo`, `pr` | error   |
+| CA-CI007 | Action pinned to a full commit SHA has no version comment              | `repo`, `pr` | warn    |
 
 ### Docker
 
@@ -133,21 +135,25 @@ Full rule reference with per-rule details: [docs/rules.md](docs/rules.md).
 | CA-DOCKER003  | Dockerfile `FROM` version doesn't match `.nvmrc`/`engines.node`/`go.mod`            | `repo`, `pr` | warn    |
 | CA-DOCKER004  | Dockerfile sets a credential-named `ENV`/`ARG` with a hardcoded default             | `repo`, `pr` | error   |
 | CA-DOCKER005  | Dockerfile exists but `.dockerignore` is missing or doesn't exclude sensitive paths | `repo`, `pr` | error   |
+| CA-DOCKER008  | Named build stage is never used by another stage                                    | `repo`, `pr` | warn    |
 | CA-COMPOSE001 | Docker Compose `depends_on`/`volumes`/`networks` reference an undeclared name       | `repo`, `pr` | error   |
 | CA-COMPOSE002 | Docker Compose `env_file` or `build.dockerfile` references a missing path           | `repo`, `pr` | error   |
 
 ### Package / npm
 
-| ID            | Description                                                                                    | Mode           | Default |
-| ------------- | ---------------------------------------------------------------------------------------------- | -------------- | ------- |
-| CA-PKG001     | `package.json` script references a local file that doesn't exist                               | `repo`, `pr`   | error   |
-| CA-PKG002     | `package.json` entrypoint field references a missing path                                      | `repo`, `pr`   | error   |
-| CA-PKG003     | `exports` field references a `dist` path not covered by the `files` field                      | `repo`, `pr`   | error   |
-| CA-PKG004     | `package.json` script calls `npm run` with a script name not defined in `scripts`              | `repo`, `pr`   | error   |
-| CA-LOCK001    | Dependency fields changed but no lockfile was updated                                          | `staged`, `pr` | error   |
-| CA-DEPS001    | Production dep only imported in test files — should be `devDependencies`                       | `repo`         | warn    |
-| CA-PUBLISH001 | `npm publish` may ship source maps, env files, or all repo files due to missing publish config | `repo`, `pr`   | error   |
-| CA-MONO001    | Same dep declared at different versions across monorepo workspace packages                     | `repo`, `pr`   | warn    |
+| ID            | Description                                                                                    | Mode                   | Default |
+| ------------- | ---------------------------------------------------------------------------------------------- | ---------------------- | ------- |
+| CA-PKG001     | `package.json` script references a local file that doesn't exist                               | `repo`, `pr`           | error   |
+| CA-PKG002     | `package.json` entrypoint field references a missing path                                      | `repo`, `pr`           | error   |
+| CA-PKG003     | `exports` field references a `dist` path not covered by the `files` field                      | `repo`, `pr`           | error   |
+| CA-PKG004     | `package.json` script calls `npm run` with a script name not defined in `scripts`              | `repo`, `pr`           | error   |
+| CA-PKG005     | Dependency isn't pinned to an exact version                                                    | `repo`, `pr`, `staged` | warn    |
+| CA-PKG006     | `types` or `typings` field points to a file that doesn't exist                                 | `repo`, `pr`           | error   |
+| CA-LOCK001    | Dependency fields changed but no lockfile was updated                                          | `staged`, `pr`         | error   |
+| CA-LOCK002    | Lockfiles from more than one package manager exist                                             | `repo`, `pr`           | error   |
+| CA-DEPS001    | Production dep only imported in test files — should be `devDependencies`                       | `repo`                 | warn    |
+| CA-PUBLISH001 | `npm publish` may ship source maps, env files, or all repo files due to missing publish config | `repo`, `pr`           | error   |
+| CA-MONO001    | Same dep declared at different versions across monorepo workspace packages                     | `repo`, `pr`           | warn    |
 
 ### Documentation
 
@@ -164,14 +170,16 @@ Full rule reference with per-rule details: [docs/rules.md](docs/rules.md).
 | CA-ENV001 | `.env.example` is missing keys that exist in other tracked env files                | `repo`, `pr`           | warn    |
 | CA-ENV002 | `.env` file tracked by git — may expose secrets                                     | `repo`, `pr`, `staged` | error   |
 | CA-ENV003 | `.env` file on disk not covered by `.gitignore` — one `git add .` away from leaking | `repo`, `pr`           | error   |
+| CA-ENV004 | `.env.example` has a credential value that looks real                               | `repo`, `pr`           | error   |
 
 ### Config drift
 
-| ID             | Description                                                        | Mode         | Default |
-| -------------- | ------------------------------------------------------------------ | ------------ | ------- |
-| CA-CONFIG001   | A config key present in one env config file is absent from another | `repo`, `pr` | warn    |
-| CA-TSCONFIG001 | `tsconfig.json` references a path that doesn't exist               | `repo`, `pr` | error   |
-| CA-TSCONFIG002 | `tsconfig.json` doesn't enable `strict` mode                       | `repo`       | warn    |
+| ID             | Description                                                         | Mode         | Default |
+| -------------- | ------------------------------------------------------------------- | ------------ | ------- |
+| CA-CONFIG001   | A config key present in one env config file is absent from another  | `repo`, `pr` | warn    |
+| CA-TSCONFIG001 | `tsconfig.json` references a path that doesn't exist                | `repo`, `pr` | error   |
+| CA-TSCONFIG002 | `tsconfig.json` doesn't enable `strict` mode                        | `repo`       | warn    |
+| CA-TSCONFIG003 | `paths` alias in `tsconfig.json` is missing from the bundler config | `repo`, `pr` | warn    |
 
 ### Infrastructure
 
@@ -179,8 +187,11 @@ Full rule reference with per-rule details: [docs/rules.md](docs/rules.md).
 | --------------- | ------------------------------------------------------------------------------- | ---------------------- | ------- |
 | CA-MAKEFILE001  | Makefile calls `$(MAKE)` with a target not defined in the same file             | `repo`, `pr`           | error   |
 | CA-MIGRATION001 | Migration file has no rollback (down) migration                                 | `repo`                 | warn    |
-| CA-OPENAPI001   | Code route not in OpenAPI spec, or spec has an orphaned path with no code route | `repo`, `pr`, `staged` | warn    |
+| CA-MIGRATION003 | Two migration files share the same number or timestamp prefix                   | `repo`, `pr`           | error   |
+| CA-OPENAPI001   | Code route not in OpenAPI spec, or spec has an orphaned path with no code route | `repo`, `pr`           | warn    |
+| CA-OPENAPI002   | OpenAPI spec has a `$ref` that doesn't resolve                                  | `repo`, `pr`           | error   |
 | CA-ROUTE001     | URL param name doesn't match the `req.params` key accessed in the handler       | `repo`, `pr`, `staged` | error   |
+| CA-SUPA001      | Supabase migration creates a table without enabling Row Level Security          | `repo`, `pr`           | error   |
 
 ### Code quality
 
@@ -189,6 +200,7 @@ Full rule reference with per-rule details: [docs/rules.md](docs/rules.md).
 | CA-FEAT001 | Feature flag key referenced in code not declared in the flags config file     | `repo`, `pr`, `staged` | warn    |
 | CA-I18N001 | i18n key used in code not present in any locale file                          | `repo`, `pr`, `staged` | error   |
 | CA-PLAN001 | Plan file missing required AI model or intelligence level in YAML frontmatter | `repo`, `staged`, `pr` | warn    |
+| CA-URL001  | Hardcoded `localhost` or `127.0.0.1` URL in a source file                     | `repo`, `pr`, `staged` | error   |
 
 ### History & ownership
 
@@ -415,7 +427,7 @@ Some CodeAnchor rules cover ground that a specialized tool checks in more depth,
 
 ## Contributing
 
-Before adding a rule, check whether an existing tool already detects the same problem. If one does, link to it in [companion tools](docs/companion-tools.md).
+Before adding a rule, check whether an established tool already detects the same problem. If one does, link to it in [companion tools](docs/companion-tools.md).
 
 ```bash
 git clone https://github.com/farisabujolban/codeanchor

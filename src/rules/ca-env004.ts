@@ -2,8 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Finding, Rule, RuleContext } from '../types.js';
 
+// The key must end with one of these names, so STRIPE_API_KEY matches but TOKEN_ISSUER doesn't.
 const CREDENTIAL_KEY_RE =
-    /\b(password|passwd|secret|api[_-]?key|apikey|token|auth[_-]?token|private[_-]?key|access[_-]?key|client[_-]?secret|db[_-]?pass(word)?|database[_-]?pass(word)?|jwt[_-]?secret|encryption[_-]?key|signing[_-]?key)\b/i;
+    /(?:^|[^a-z0-9])(password|passwd|secret|secret[_-]?key|api[_-]?key|token|auth[_-]?token|private[_-]?key|access[_-]?key|client[_-]?secret|db[_-]?pass(word)?|database[_-]?pass(word)?|jwt[_-]?secret|encryption[_-]?key|signing[_-]?key)$/i;
+
+// Well-known local defaults, often used in examples on purpose
+const LOCAL_DEFAULT_RE = /^(["']?)(password|postgres|minioadmin)\1$/i;
 
 const PLACEHOLDER_WORDS_RE =
     /your|here|example|placeholder|change|replace|xxx|todo|sample|fake|dummy|insert|fill|add|put/i;
@@ -12,6 +16,7 @@ function isPlaceholder(value: string): boolean {
     if (value.length === 0) return true;
     if (value === 'true' || value === 'false' || value === '0' || value === '1') return true;
     if (value.startsWith('<') || value.startsWith('[') || value.startsWith('$')) return true;
+    if (LOCAL_DEFAULT_RE.test(value)) return true;
     if (PLACEHOLDER_WORDS_RE.test(value)) return true;
     return false;
 }

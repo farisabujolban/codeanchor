@@ -1,6 +1,6 @@
 # codeanchor — Rule Reference
 
-Full reference for all 55 rules. Each entry lists the description, applicable scan modes, default severity, and any configurable options.
+Full reference for all 67 rules. Each entry lists the description, applicable scan modes, default severity, and any configurable options.
 
 Some rules have a more specialized alternative. See [companion tools](companion-tools.md).
 
@@ -133,6 +133,32 @@ Pinning to a full SHA (e.g., `actions/checkout@11bd71901bbe5b1630ceea73d27597364
 
 ---
 
+#### CA-CI006
+
+**Workflow grants `permissions: write-all`.**
+
+Applies at workflow and job level. `write-all` gives every action in the job write access to the repository, so list only the permissions each job needs.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
+
+---
+
+#### CA-CI007
+
+**Action pinned to a full commit SHA has no version comment.**
+
+A SHA alone doesn't tell reviewers which version it is. Add a comment on the same line, such as `# v4.2.2`. Any comment on the line satisfies the rule.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | warn         |
+
+---
+
 ### Docker
 
 ---
@@ -191,6 +217,19 @@ Detects version drift between the base image and the version declared in the pro
 | ---------------- | ------------ |
 | Mode             | `repo`, `pr` |
 | Default severity | error        |
+
+---
+
+#### CA-DOCKER008
+
+**Named build stage is never used by another stage.**
+
+Checks every named stage except the last one in a multi-stage Dockerfile. A stage counts as used if another one refers to it with `FROM <stage>`, `COPY --from` or `RUN --mount=from`. Stages you only build with `docker build --target` are also reported.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | warn         |
 
 ---
 
@@ -264,6 +303,32 @@ Detects version drift between the base image and the version declared in the pro
 
 ---
 
+#### CA-PKG005
+
+**Dependency isn't pinned to an exact version.**
+
+Checks `dependencies` and `devDependencies` for ranges such as `^1.2.0`, `~1.2.0`, `*` and `latest`. Skips `workspace:`, `file:`, `link:`, `npm:` and Git specifiers. Set it to `false` if your project uses ranges and relies on its lockfile.
+
+|                  |                        |
+| ---------------- | ---------------------- |
+| Mode             | `repo`, `pr`, `staged` |
+| Default severity | warn                   |
+
+---
+
+#### CA-PKG006
+
+**`types` or `typings` field in `package.json` points to a file that doesn't exist.**
+
+If the declaration files are generated, run your build before the scan.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
+
+---
+
 #### CA-LOCK001
 
 **Dependency fields changed but no lockfile was updated.**
@@ -274,6 +339,19 @@ Triggers when `dependencies`, `devDependencies`, `peerDependencies`, or `optiona
 | ---------------- | -------------- |
 | Mode             | `staged`, `pr` |
 | Default severity | error          |
+
+---
+
+#### CA-LOCK002
+
+**Lockfiles from more than one package manager exist.**
+
+Looks for `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` and `bun.lockb` in the repo root. Keep only the one your project uses.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
 
 ---
 
@@ -392,6 +470,19 @@ Detects `pkgName@X.Y.Z` install examples and static `shields.io/badge/version-X.
 
 ---
 
+#### CA-ENV004
+
+**`.env.example` or `.env.sample` has a credential value that looks real.**
+
+Checks keys that end with a credential name, such as `API_KEY`, `STRIPE_API_KEY`, `DB_PASSWORD` or `JWT_SECRET`. Ignores values shorter than 8 characters and placeholders such as `your-key-here`, `changeme` or `<token>`. Also ignores the common local defaults `password`, `postgres` and `minioadmin`.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
+
+---
+
 ### Config drift
 
 ---
@@ -431,6 +522,19 @@ Compares `config/development.json`, `config/production.json`, etc. and flags key
 
 ---
 
+#### CA-TSCONFIG003
+
+**`paths` alias in `tsconfig.json` is missing from the bundler config.**
+
+Compares `compilerOptions.paths` with the `alias` object in a Vite, webpack, Rspack or esbuild config in the repo root. Recognizes quoted alias keys that start with `@`. Does nothing if there is no bundler config.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | warn         |
+
+---
+
 ### Infrastructure
 
 ---
@@ -457,16 +561,42 @@ Compares `config/development.json`, `config/production.json`, etc. and flags key
 
 ---
 
+#### CA-MIGRATION003
+
+**Two migration files share the same number or timestamp prefix.**
+
+Compares the leading digits of file names in common migration folders, such as `migrations/`, `db/migrations/` and `supabase/migrations/`. Files with the same prefix have no clear order.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
+
+---
+
 #### CA-OPENAPI001
 
 **Code route not documented in OpenAPI spec, or spec has an orphaned path with no matching code route.**
 
 v1 supports JS/TS frameworks (Express, Fastify). Extend via `ROUTE_DETECTORS` for Flask, Gin, Spring, Rails.
 
-|                  |                        |
-| ---------------- | ---------------------- |
-| Mode             | `repo`, `pr`, `staged` |
-| Default severity | warn                   |
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | warn         |
+
+---
+
+#### CA-OPENAPI002
+
+**OpenAPI spec has a `$ref` that doesn't resolve.**
+
+Checks references inside the spec and references to other files. Looks for `openapi.yaml`, `openapi.yml`, `swagger.yaml` or `swagger.json` in the repo root, and for common names in `docs/` and `api/`.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
 
 ---
 
@@ -480,6 +610,19 @@ v1 supports Express/Fastify. Extend via `PARAM_DETECTORS` for Flask, Gin, Django
 | ---------------- | ---------------------- |
 | Mode             | `repo`, `pr`, `staged` |
 | Default severity | error                  |
+
+---
+
+#### CA-SUPA001
+
+**Supabase migration creates a table without enabling Row Level Security.**
+
+Reads the `.sql` files in `supabase/migrations/` and reports each created table that no migration enables Row Level Security for. Skips system schemas such as `auth` and `storage`.
+
+|                  |              |
+| ---------------- | ------------ |
+| Mode             | `repo`, `pr` |
+| Default severity | error        |
 
 ---
 
@@ -521,6 +664,19 @@ v1 supports JS/TS/Vue/Svelte. Add entries to `DETECTORS` for other languages.
 | ---------------- | ---------------------- |
 | Mode             | `repo`, `staged`, `pr` |
 | Default severity | warn                   |
+
+---
+
+#### CA-URL001
+
+**Hardcoded `localhost` or `127.0.0.1` URL in a source file.**
+
+Checks JS/TS, Python, Go, Java, Ruby, Swift and Kotlin files. Ignores tests, comments and, outside Python and Ruby, messages passed directly to `console` methods.
+
+|                  |                        |
+| ---------------- | ---------------------- |
+| Mode             | `repo`, `pr`, `staged` |
+| Default severity | error                  |
 
 ---
 
