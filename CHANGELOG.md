@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.1](https://github.com/farisabujolban/codeanchor/compare/v0.3.0...v0.3.1) (2027-01-01)
+
+### Bug Fixes
+
+- **ca-docker008:** count every way a Docker build stage can be used ([204bfbe](https://github.com/farisabujolban/codeanchor/commit/204bfbe64e1c5cdb37517bf944e0a4bb9c0b30db))
+- **ca-env004:** check credential keys that have a prefix ([8487216](https://github.com/farisabujolban/codeanchor/commit/84872169043bd0dff6ae64b87ddc7a553c074b65))
+
+### Documentation
+
+- Document the 12 rules added in 0.3.0 ([fd39beb](https://github.com/farisabujolban/codeanchor/commit/fd39beb97e59bc607716890e670461067e02f2a6))
+- Add companion tool recommendations for Gitleaks and envapt ([1035bac](https://github.com/farisabujolban/codeanchor/commit/1035bacd455315b94956bc11028947ef606bb858))
+
 ## [0.3.0](https://github.com/farisabujolban/codeanchor/compare/v0.2.1...v0.3.0) (2027-01-01)
 
 ### Bug Fixes
